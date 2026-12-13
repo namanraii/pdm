@@ -72,6 +72,10 @@ class Command(BaseCommand):
 
         selection = GroupSelection.from_options(project, options)
         if options.format == "pylock":
+            if options.pyproject:
+                raise PdmUsageError("--pyproject is not supported for pylock format.")
+            if not project.lockfile.exists():
+                raise PdmUsageError("No lockfile found, please run `pdm lock` first.")
             locked_repository = project.get_locked_repository()
             if options.self or options.editable_self:
                 locked_repository.add_package(

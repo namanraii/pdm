@@ -1334,6 +1334,21 @@ def test_export_pylock_toml(core, pdm):
     assert "inherit_metadata strategy is required for pylock format" in result.stderr
 
 
+def test_export_pylock_without_lockfile(project, pdm):
+    result = pdm(["export", "-f", "pylock"], obj=project)
+    assert result.exit_code == 1
+    assert "No lockfile found" in result.stderr
+    assert not result.stdout.strip()
+
+
+def test_export_pylock_rejects_pyproject_option(core, pdm):
+    project = core.create_project(FIXTURES / "projects/demo")
+    result = pdm(["export", "-f", "pylock", "--pyproject"], obj=project)
+    assert result.exit_code == 1
+    assert "--pyproject is not supported for pylock format" in result.stderr
+    assert not result.stdout.strip()
+
+
 @pytest.mark.parametrize("source_lockfile", ["pdm.lock", "pylock.toml"])
 def test_export_pylock_classifies_artifact_urls(project, pdm, source_lockfile):
     base = "https://example.invalid/packages/first-2.0.2"
